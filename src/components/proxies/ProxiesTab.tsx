@@ -373,7 +373,8 @@ function PrintPortal({ settings, onDone }: { settings: ProxySettings; onDone: ()
           onDone();
         };
         window.addEventListener('afterprint', after);
-        setTimeout(() => window.print(), 50);
+        // Folga para o React aplicar o recorte de sangria detectado no onLoad das imagens.
+        setTimeout(() => window.print(), 200);
       });
     return () => {
       cancelled = true;

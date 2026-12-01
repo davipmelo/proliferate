@@ -2,7 +2,7 @@
 import type { ProxySettings } from '../types/models.ts';
 import { CARD_H, CARD_W, CORNER_RADIUS, footerText, lineStyle, PAGE_H, PAGE_W, paginate, ROWS, COLS, sheetLines, slotPosition, type Slot } from './proxyLayout.ts';
 import { loadImage } from './image.ts';
-import { bleedSourceRect } from '../types/cardRules.ts';
+import { bleedFromSize, bleedSourceRect } from '../types/cardRules.ts';
 
 const PX_PER_MM = 745 / CARD_W; // ~11,8 px/mm (≈300 DPI)
 
@@ -16,7 +16,7 @@ async function prepareImage(slot: Slot, s: ProxySettings, cache: Map<string, str
   let sy = 0;
   let sw = img.naturalWidth;
   let sh = img.naturalHeight;
-  if (slot.trimBleed) [sx, sy, sw, sh] = bleedSourceRect(sw, sh);
+  if (bleedFromSize(sw, sh, slot.trimBleed)) [sx, sy, sw, sh] = bleedSourceRect(sw, sh);
   const W = Math.round(CARD_W * PX_PER_MM);
   const H = Math.round(CARD_H * PX_PER_MM);
   const c = document.createElement('canvas');

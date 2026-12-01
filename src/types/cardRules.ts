@@ -96,6 +96,18 @@ export function cardHasBleed(card: Pick<Card, 'hasBleed'>, url?: string): boolea
   return !!card.hasBleed || hasBleedImage(url);
 }
 
+/**
+ * Decide pela proporção real da imagem se ela tem sangria: carta sem sangria ≈ 63:88 (0,716);
+ * com sangria do MPCFill ≈ 2,75:3,75 (0,733). Fora dessas faixas, mantém o palpite dos metadados.
+ */
+export function bleedFromSize(w: number, h: number, fallback: boolean): boolean {
+  if (!w || !h) return fallback;
+  const r = w / h;
+  if (r >= 0.7255 && r <= 0.745) return true;
+  if (r >= 0.705 && r <= 0.7225) return false;
+  return fallback;
+}
+
 /** Retângulo de origem (sx, sy, sw, sh) sem a sangria, para `drawImage`. */
 export function bleedSourceRect(w: number, h: number): [number, number, number, number] {
   const bx = w * BLEED_X;

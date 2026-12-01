@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isDoubleFaced, matchesColorFilter, namesMatch, sameArt, mainType, parseManaCost, frontName } from '../src/types/cardRules.ts';
+import { isDoubleFaced, matchesColorFilter, namesMatch, sameArt, mainType, parseManaCost, frontName, bleedFromSize } from '../src/types/cardRules.ts';
 import type { Card } from '../src/types/models.ts';
 
 const card = (p: Partial<Card>): Card => ({ id: 'x', name: 'X', cmc: 0, typeLine: '', colors: [], colorIdentity: [], images: {}, ...p });
@@ -160,4 +160,13 @@ test('sangria do MPCFill: detecção pela URL e recorte de 1/8"', async () => {
   // Arte do Drive é recortada na impressão mesmo sem a flag hasBleed salva.
   const slots = expandQueue([{ id: 'p', card: card({ images: { normal: drive, large: drive } }), quantity: 1 }]);
   assert.ok(slots[0].trimBleed);
+});
+
+test('bleedFromSize decide o recorte pela proporção real da imagem', () => {
+  assert.equal(bleedFromSize(672, 936, true), false); // Scryfall large, mesmo com flag errada
+  assert.equal(bleedFromSize(745, 1040, true), false); // Scryfall png
+  assert.equal(bleedFromSize(1000, 1364, false), true); // MPCFill com sangria, sem flag
+  assert.equal(bleedFromSize(825, 1125, false), true); // 2,75 × 3,75 pol
+  assert.equal(bleedFromSize(1000, 1000, true), true); // proporção estranha: mantém metadados
+  assert.equal(bleedFromSize(0, 0, false), false);
 });
